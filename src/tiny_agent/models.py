@@ -87,7 +87,7 @@ class MCPServerConfig(BaseModel):
 class AgentConfig(BaseModel):
     """Configuration for the agent."""
 
-    model: str = "llama3.1"
+    model: str = "granite4"
     ollama_host: str = "http://localhost:11434"
     system_prompt: str | None = None
     max_turns: int = 10
