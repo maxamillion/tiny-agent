@@ -1,10 +1,11 @@
 """Tests for MCP client."""
 
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from tiny_agent.models import MCPServerConfig, ToolDefinition
+import pytest
+
 from tiny_agent.mcp_client import MCPClient
+from tiny_agent.models import MCPServerConfig
 
 
 class TestMCPClient:
@@ -47,22 +48,17 @@ class TestMCPClientConnect:
         mock_session.list_tools = AsyncMock(return_value=mock_list_tools_result)
         mock_session.initialize = AsyncMock()
 
-        with patch(
-            "tiny_agent.mcp_client.stdio_client"
-        ) as mock_stdio, patch(
-            "tiny_agent.mcp_client.ClientSession"
-        ) as mock_client_session:
+        with (
+            patch("tiny_agent.mcp_client.stdio_client") as mock_stdio,
+            patch("tiny_agent.mcp_client.ClientSession") as mock_client_session,
+        ):
             # Setup mocks
             mock_read = AsyncMock()
             mock_write = AsyncMock()
-            mock_stdio.return_value.__aenter__ = AsyncMock(
-                return_value=(mock_read, mock_write)
-            )
+            mock_stdio.return_value.__aenter__ = AsyncMock(return_value=(mock_read, mock_write))
             mock_stdio.return_value.__aexit__ = AsyncMock(return_value=None)
 
-            mock_client_session.return_value.__aenter__ = AsyncMock(
-                return_value=mock_session
-            )
+            mock_client_session.return_value.__aenter__ = AsyncMock(return_value=mock_session)
             mock_client_session.return_value.__aexit__ = AsyncMock(return_value=None)
 
             client = MCPClient()
@@ -104,9 +100,7 @@ class TestMCPClientCallTool:
 
         assert result.content == "file contents here"
         assert result.is_error is False
-        mock_session.call_tool.assert_called_once_with(
-            "read_file", {"path": "/tmp/test.txt"}
-        )
+        mock_session.call_tool.assert_called_once_with("read_file", {"path": "/tmp/test.txt"})
 
     @pytest.mark.asyncio
     async def test_call_tool_error(self):

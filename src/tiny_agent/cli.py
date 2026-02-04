@@ -29,7 +29,7 @@ def load_config(config_path: str | None, **overrides) -> AgentConfig:
         try:
             config_data = json.loads(path.read_text())
         except json.JSONDecodeError as e:
-            raise click.ClickException(f"Invalid JSON in config file: {e}")
+            raise click.ClickException(f"Invalid JSON in config file: {e}") from e
 
     # Apply CLI overrides (only if explicitly set)
     for key, value in overrides.items():
@@ -101,7 +101,9 @@ def main():
 @click.option("--host", "-h", default=None, help="Ollama host URL")
 @click.option("--config", "-c", "config_path", default=None, help="Config file path")
 @click.option("--max-turns", "-t", default=None, type=int, help="Maximum turns")
-def run(prompt: str, model: str | None, host: str | None, config_path: str | None, max_turns: int | None):
+def run(
+    prompt: str, model: str | None, host: str | None, config_path: str | None, max_turns: int | None
+):
     """Run a single prompt and exit."""
     config = load_config(
         config_path,
@@ -114,7 +116,7 @@ def run(prompt: str, model: str | None, host: str | None, config_path: str | Non
         result = asyncio.run(run_agent(config, prompt))
         click.echo(result)
     except Exception as e:
-        raise click.ClickException(str(e))
+        raise click.ClickException(str(e)) from e
 
 
 @main.command()
@@ -136,7 +138,7 @@ def chat(model: str | None, host: str | None, config_path: str | None, max_turns
     except KeyboardInterrupt:
         click.echo("\nGoodbye!")
     except Exception as e:
-        raise click.ClickException(str(e))
+        raise click.ClickException(str(e)) from e
 
 
 if __name__ == "__main__":

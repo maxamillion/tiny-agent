@@ -1,9 +1,10 @@
 """MCP client wrapper for tool discovery and execution."""
 
+import contextlib
 from typing import Any
 
 from mcp import ClientSession
-from mcp.client.stdio import stdio_client, StdioServerParameters
+from mcp.client.stdio import StdioServerParameters, stdio_client
 
 from tiny_agent.models import MCPServerConfig, ToolDefinition, ToolInputSchema, ToolResult
 
@@ -25,10 +26,8 @@ class MCPClient:
         """Exit async context manager and cleanup sessions."""
         # Clean up contexts in reverse order
         for ctx in reversed(self._contexts):
-            try:
+            with contextlib.suppress(Exception):
                 await ctx.__aexit__(None, None, None)
-            except Exception:
-                pass
         self._contexts.clear()
         self._sessions.clear()
         self._tools.clear()
@@ -77,7 +76,7 @@ class MCPClient:
             List of tool definitions
         """
         tools = []
-        for server_name, session in self._sessions.items():
+        for _server_name, session in self._sessions.items():
             result = await session.list_tools()
             for tool in result.tools:
                 schema = tool.inputSchema or {}

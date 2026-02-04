@@ -1,8 +1,10 @@
 """Tests for the Agent."""
 
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
+from tiny_agent.agent import Agent
 from tiny_agent.models import (
     AgentConfig,
     FunctionCall,
@@ -13,7 +15,6 @@ from tiny_agent.models import (
     ToolInputSchema,
     ToolResult,
 )
-from tiny_agent.agent import Agent
 
 
 class TestAgentInit:
@@ -75,11 +76,7 @@ class TestAgentSetup:
             mock_mcp.__aexit__ = AsyncMock(return_value=None)
             mock_mcp_class.return_value = mock_mcp
 
-            config = AgentConfig(
-                mcp_servers={
-                    "test": MCPServerConfig(command="test", args=[])
-                }
-            )
+            config = AgentConfig(mcp_servers={"test": MCPServerConfig(command="test", args=[])})
             agent = Agent(config)
 
             async with agent:
@@ -129,8 +126,10 @@ class TestAgentRun:
         ]
         response_iter = iter(responses)
 
-        with patch("tiny_agent.agent.OllamaClient") as mock_ollama_class, \
-             patch("tiny_agent.agent.MCPClient") as mock_mcp_class:
+        with (
+            patch("tiny_agent.agent.OllamaClient") as mock_ollama_class,
+            patch("tiny_agent.agent.MCPClient") as mock_mcp_class,
+        ):
             # Setup Ollama mock
             mock_ollama = MagicMock()
             mock_ollama.chat = MagicMock(side_effect=lambda *args, **kwargs: next(response_iter))
@@ -141,21 +140,21 @@ class TestAgentRun:
             # Setup MCP mock
             mock_mcp = AsyncMock()
             mock_mcp.connect = AsyncMock()
-            mock_mcp.get_tools = AsyncMock(return_value=[
-                ToolDefinition(name="read_file", description="Read a file")
-            ])
-            mock_mcp.call_tool = AsyncMock(return_value=ToolResult(
-                tool_call_id="call_123",
-                content="hello",
-                is_error=False,
-            ))
+            mock_mcp.get_tools = AsyncMock(
+                return_value=[ToolDefinition(name="read_file", description="Read a file")]
+            )
+            mock_mcp.call_tool = AsyncMock(
+                return_value=ToolResult(
+                    tool_call_id="call_123",
+                    content="hello",
+                    is_error=False,
+                )
+            )
             mock_mcp.__aenter__ = AsyncMock(return_value=mock_mcp)
             mock_mcp.__aexit__ = AsyncMock(return_value=None)
             mock_mcp_class.return_value = mock_mcp
 
-            config = AgentConfig(
-                mcp_servers={"test": MCPServerConfig(command="test")}
-            )
+            config = AgentConfig(mcp_servers={"test": MCPServerConfig(command="test")})
             agent = Agent(config)
 
             async with agent:
@@ -174,8 +173,10 @@ class TestAgentRun:
             function=FunctionCall(name="loop_tool", arguments={}),
         )
 
-        with patch("tiny_agent.agent.OllamaClient") as mock_ollama_class, \
-             patch("tiny_agent.agent.MCPClient") as mock_mcp_class:
+        with (
+            patch("tiny_agent.agent.OllamaClient") as mock_ollama_class,
+            patch("tiny_agent.agent.MCPClient") as mock_mcp_class,
+        ):
             # Setup Ollama mock - always returns tool call
             mock_ollama = MagicMock()
             mock_ollama.chat = MagicMock(
@@ -188,22 +189,21 @@ class TestAgentRun:
             # Setup MCP mock
             mock_mcp = AsyncMock()
             mock_mcp.connect = AsyncMock()
-            mock_mcp.get_tools = AsyncMock(return_value=[
-                ToolDefinition(name="loop_tool", description="Loops forever")
-            ])
-            mock_mcp.call_tool = AsyncMock(return_value=ToolResult(
-                tool_call_id="call_123",
-                content="loop result",
-                is_error=False,
-            ))
+            mock_mcp.get_tools = AsyncMock(
+                return_value=[ToolDefinition(name="loop_tool", description="Loops forever")]
+            )
+            mock_mcp.call_tool = AsyncMock(
+                return_value=ToolResult(
+                    tool_call_id="call_123",
+                    content="loop result",
+                    is_error=False,
+                )
+            )
             mock_mcp.__aenter__ = AsyncMock(return_value=mock_mcp)
             mock_mcp.__aexit__ = AsyncMock(return_value=None)
             mock_mcp_class.return_value = mock_mcp
 
-            config = AgentConfig(
-                max_turns=3,
-                mcp_servers={"test": MCPServerConfig(command="test")}
-            )
+            config = AgentConfig(max_turns=3, mcp_servers={"test": MCPServerConfig(command="test")})
             agent = Agent(config)
 
             async with agent:
@@ -223,9 +223,7 @@ class TestAgentMessages:
         """Messages accumulate in conversation."""
         with patch("tiny_agent.agent.OllamaClient") as mock_ollama_class:
             mock_ollama = MagicMock()
-            mock_ollama.chat = MagicMock(
-                return_value=Message(role="assistant", content="Response")
-            )
+            mock_ollama.chat = MagicMock(return_value=Message(role="assistant", content="Response"))
             mock_ollama.__enter__ = MagicMock(return_value=mock_ollama)
             mock_ollama.__exit__ = MagicMock(return_value=None)
             mock_ollama_class.return_value = mock_ollama
@@ -250,9 +248,7 @@ class TestAgentMessages:
         """Reset clears message history."""
         with patch("tiny_agent.agent.OllamaClient") as mock_ollama_class:
             mock_ollama = MagicMock()
-            mock_ollama.chat = MagicMock(
-                return_value=Message(role="assistant", content="Response")
-            )
+            mock_ollama.chat = MagicMock(return_value=Message(role="assistant", content="Response"))
             mock_ollama.__enter__ = MagicMock(return_value=mock_ollama)
             mock_ollama.__exit__ = MagicMock(return_value=None)
             mock_ollama_class.return_value = mock_ollama

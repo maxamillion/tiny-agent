@@ -1,8 +1,7 @@
 """Tests for Ollama client."""
 
-import pytest
 
-from tiny_agent.models import Message, ToolDefinition, ToolInputSchema
+from tiny_agent.models import Message
 from tiny_agent.ollama_client import OllamaClient
 
 

@@ -1,12 +1,13 @@
 """Tests for the CLI."""
 
 import json
+from unittest.mock import AsyncMock, patch
+
 import pytest
 from click.testing import CliRunner
-from unittest.mock import AsyncMock, MagicMock, patch
 
-from tiny_agent.cli import main, chat, run
-from tiny_agent.models import AgentConfig, AgentResponse, Message
+from tiny_agent.cli import chat, main, run
+from tiny_agent.models import AgentResponse
 
 
 @pytest.fixture
@@ -207,7 +208,7 @@ class TestChatCommand:
             mock_agent.__aexit__ = AsyncMock(return_value=None)
             mock_agent_class.return_value = mock_agent
 
-            result = runner.invoke(chat, input="\n\nHello\nexit\n")
+            runner.invoke(chat, input="\n\nHello\nexit\n")
 
             # run should only be called once (for "Hello")
             assert mock_agent.run.call_count == 1

@@ -44,9 +44,7 @@ class Agent:
         """Setup agent: connect to MCP servers, initialize conversation."""
         # Add system prompt if configured
         if self.config.system_prompt:
-            self._messages.append(
-                Message(role="system", content=self.config.system_prompt)
-            )
+            self._messages.append(Message(role="system", content=self.config.system_prompt))
 
         # Connect to MCP servers if configured
         if self.config.mcp_servers and self._mcp_client:
@@ -124,6 +122,4 @@ class Agent:
         """Reset conversation history, keeping system prompt if set."""
         self._messages.clear()
         if self.config.system_prompt:
-            self._messages.append(
-                Message(role="system", content=self.config.system_prompt)
-            )
+            self._messages.append(Message(role="system", content=self.config.system_prompt))
